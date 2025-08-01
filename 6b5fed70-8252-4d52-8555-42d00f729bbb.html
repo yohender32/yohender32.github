@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Vehicular | Seguros USA</title>
+    <meta name="description" content="Sistema de consulta y administración de registros vehiculares">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#2563eb",
+                        danger: "#dc2626"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-car-alt text-blue-600 text-2xl"></i>
+                <span class="font-bold text-xl">Seguros USA</span>
+            </div>
+            <button id="adminLoginBtn" class="text-blue-600 hover:text-blue-800 font-medium">
+                <i class="fas fa-lock mr-1"></i> Acceso Admin
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Public VIN Checker -->
+        <section id="publicSection" class="max-w-3xl mx-auto bg-white rounded-lg shadow-md p-6">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">Consulta tu vehículo</h1>
+            <div class="mb-6">
+                <label for="vinInput" class="block text-gray-700 font-medium mb-2">Ingresa el VIN</label>
+                <div class="flex">
+                    <input 
+                        type="text" 
+                        id="vinInput" 
+                        placeholder="Ej: 1HGCM82633A123456" 
+                        class="flex-grow px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        maxlength="17"
+                    >
+                    <button id="checkVinBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-r-lg transition">
+                        Buscar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Container -->
+            <div id="resultsContainer" class="hidden bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <h2 class="text-xl font-semibold mb-4">Información del vehículo</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-gray-600">Marca:</p>
+                        <p id="vehicleMake" class="font-medium">-</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Modelo:</p>
+                        <p id="vehicleModel" class="font-medium">-</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Año:</p>
+                        <p id="vehicleYear" class="font-medium">-</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Placa:</p>
+                        <p id="vehiclePlate" class="font-medium">-</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Panel (Hidden by default) -->
+        <section id="adminSection" class="hidden max-w-4xl mx-auto bg-white rounded-lg shadow-md p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Panel de Administración</h1>
+                <button id="logoutBtn" class="text-red-600 hover:text-red-800 font-medium">
+                    <i class="fas fa-sign-out-alt mr-1"></i> Cerrar sesión
+                </button>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="mb-6 border-b border-gray-200">
+                <div class="flex space-x-4">
+                    <button class="admin-tab active px-4 py-2 font-medium text-blue-600 border-b-2 border-blue-600" data-tab="addVehicle">
+                        Agregar Vehículo
+                    </button>
+                    <button class="admin-tab px-4 py-2 font-medium text-gray-500 hover:text-gray-700" data-tab="viewData">
+                        Ver Todos los Registros
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add Vehicle Form -->
+            <div id="addVehicleTab" class="admin-tab-content">
+                <form id="vehicleForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ownerName" class="block text-gray-700 font-medium mb-1">Nombre del Dueño</label>
+                            <input type="text" id="ownerName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="ownerId" class="block text-gray-700 font-medium mb-1">ID del Dueño</label>
+                            <input type="text" id="ownerId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="vin" class="block text-gray-700 font-medium mb-1">VIN</label>
+                            <input type="text" id="vin" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" maxlength="17" required>
+                        </div>
+                        <div>
+                            <label for="make" class="block text-gray-700 font-medium mb-1">Marca</label>
+                            <input type="text" id="make" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="model" class="block text-gray-700 font-medium mb-1">Modelo</label>
+                            <input type="text" id="model" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label for="year" class="block text-gray-700 font-medium mb-1">Año</label>
+                            <input type="number" id="year" min="1900" max="2023" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="plate" class="block text-gray-700 font-medium mb-1">Placa</label>
+                            <input type="text" id="plate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="color" class="block text-gray-700 font-medium mb-1">Color</label>
+                            <input type="text" id="color" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="insuranceExpiry" class="block text-gray-700 font-medium mb-1">Vencimiento Seguro</label>
+                            <input type="date" id="insuranceExpiry" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg font-medium transition">
+                        <i class="fas fa-save mr-2"></i> Guardar Registro
+                    </button>
+                </form>
+            </div>
+
+            <!-- View Data Tab -->
+            <div id="viewDataTab" class="admin-tab-content hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white border border-gray-200">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="py-3 px-4 border-b text-left">VIN</th>
+                                <th class="py-3 px-4 border-b text-left">Dueño</th>
+                                <th class="py-3 px-4 border-b text-left">Marca/Modelo</th>
+                                <th class="py-3 px-4 border-b text-left">Año</th>
+                                <th class="py-3 px-4 border-b text-left">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vehicleTableBody">
+                            <!-- Data will be inserted here via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Login Modal -->
+        <div id="loginModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Acceso Administrador</h3>
+                    <button id="closeLoginModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label for="username" class="block text-gray-700 font-medium mb-1">Usuario</label>
+                        <input type="text" id="username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div>
+                        <label for="password" class="block text-gray-700 font-medium mb-1">Contraseña</label>
+                        <input type="password" id="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg font-medium transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Ingresar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-100 py-6 mt-12">
+        <div class="container mx-auto px-4 text-center text-gray-600">
+            <p>© 2023 Seguros USA. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Sample database - In a real app, this would be replaced with backend API calls
+        const vehicleDatabase = [
+            {
+                vin: "1HGCM82633A123456",
+                ownerName: "Juan Pérez",
+                ownerId: "ID123456789",
+                make: "Honda",
+                model: "Accord",
+                year: 2020,
+                plate: "ABC123",
+                color: "Azul",
+                insuranceExpiry: "2024-12-31"
+            },
+            {
+                vin: "2FMDK49C98BA98765",
+                ownerName: "María García",
+                ownerId: "ID987654321",
+                make: "Ford",
+                model: "Escape",
+                year: 2018,
+                plate: "XYZ789",
+                color: "Blanco",
+                insuranceExpiry: "2023-11-15"
+            }
+        ];
+
+        // Admin credentials (in production, use proper authentication)
+        const adminCredentials = {
+            username: "admin",
+            password: "seguros123"
+        };
+
+        // DOM Elements
+        const publicSection = document.getElementById('publicSection');
+        const adminSection = document.getElementById('adminSection');
+        const adminLoginBtn = document.getElementById('adminLoginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loginModal = document.getElementById('loginModal');
+        const closeLoginModal = document.getElementById('closeLoginModal');
+        const loginForm = document.getElementById('loginForm');
+        const vinInput = document.getElementById('vinInput');
+        const checkVinBtn = document.getElementById('checkVinBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const vehicleForm = document.getElementById('vehicleForm');
+        const adminTabs = document.querySelectorAll('.admin-tab');
+        const tabContents = document.querySelectorAll('.admin-tab-content');
+        const vehicleTableBody = document.getElementById('vehicleTableBody');
+
+        // Event Listeners
+        adminLoginBtn.addEventListener('click', () => {
+            loginModal.classList.remove('hidden');
+        });
+
+        closeLoginModal.addEventListener('click', () => {
+            loginModal.classList.add('hidden');
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === adminCredentials.username && password === adminCredentials.password) {
+                publicSection.classList.add('hidden');
+                adminSection.classList.remove('hidden');
+                loginModal.classList.add('hidden');
+                renderVehicleTable();
+            } else {
+                alert('Credenciales incorrectas');
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            publicSection.classList.remove('hidden');
+            adminSection.classList.add('hidden');
+            loginForm.reset();
+        });
+
+        checkVinBtn.addEventListener('click', () => {
+            const vin = vinInput.value.trim().toUpperCase();
+            if (vin.length !== 17) {
+                alert('El VIN debe tener 17 caracteres');
+                return;
+            }
+
+            const vehicle = vehicleDatabase.find(v => v.vin === vin);
+            if (vehicle) {
+                document.getElementById('vehicleMake').textContent = vehicle.make;
+                document.getElementById('vehicleModel').textContent = vehicle.model;
+                document.getElementById('vehicleYear').textContent = vehicle.year;
+                document.getElementById('vehiclePlate').textContent = vehicle.plate;
+                resultsContainer.classList.remove('hidden');
+            } else {
+                alert('VIN no encontrado en nuestros registros');
+                resultsContainer.classList.add('hidden');
+            }
+        });
+
+        vehicleForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newVehicle = {
+                vin: document.getElementById('vin').value.trim().toUpperCase(),
+                ownerName: document.getElementById('ownerName').value.trim(),
+                ownerId: document.getElementById('ownerId').value.trim(),
+                make: document.getElementById('make').value.trim(),
+                model: document.getElementById('model').value.trim(),
+                year: parseInt(document.getElementById('year').value),
+                plate: document.getElementById('plate').value.trim().toUpperCase(),
+                color: document.getElementById('color').value.trim(),
+                insuranceExpiry: document.getElementById('insuranceExpiry').value
+            };
+
+            // Check if VIN already exists
+            const existingIndex = vehicleDatabase.findIndex(v => v.vin === newVehicle.vin);
+            if (existingIndex >= 0) {
+                vehicleDatabase[existingIndex] = newVehicle;
+            } else {
+                vehicleDatabase.push(newVehicle);
+            }
+
+            alert('Registro guardado exitosamente');
+            vehicleForm.reset();
+            renderVehicleTable();
+        });
+
+        // Tab switching
+        adminTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs
+                adminTabs.forEach(t => t.classList.remove('active', 'text-blue-600', 'border-blue-600'));
+                adminTabs.forEach(t => t.classList.add('text-gray-500', 'hover:text-gray-700'));
+                
+                // Add active class to clicked tab
+                tab.classList.add('active', 'text-blue-600', 'border-blue-600');
+                tab.classList.remove('text-gray-500', 'hover:text-gray-700');
+                
+                // Hide all tab contents
+                tabContents.forEach(content => content.classList.add('hidden'));
+                
+                // Show selected tab content
+                const tabId = tab.getAttribute('data-tab') + 'Tab';
+                document.getElementById(tabId).classList.remove('hidden');
+            });
+        });
+
+        // Render vehicle table
+        function renderVehicleTable() {
+            vehicleTableBody.innerHTML = '';
+            vehicleDatabase.forEach(vehicle => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4 border-b">${vehicle.vin}</td>
+                    <td class="py-3 px-4 border-b">${vehicle.ownerName}</td>
+                    <td class="py-3 px-4 border-b">${vehicle.make} ${vehicle.model}</td>
+                    <td class="py-3 px-4 border-b">${vehicle.year}</td>
+                    <td class="py-3 px-4 border-b">
+                        <button class="edit-btn text-blue-600 hover:text-blue-800 mr-2" data-vin="${vehicle.vin}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete-btn text-red-600 hover:text-red-800" data-vin="${vehicle.vin}">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                `;
+                vehicleTableBody.appendChild(row);
+            });
+
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const vin = e.target.closest('button').getAttribute('data-vin');
+                    editVehicle(vin);
+                });
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const vin = e.target.closest('button').getAttribute('data-vin');
+                    if (confirm('¿Estás seguro de eliminar este registro?')) {
+                        deleteVehicle(vin);
+                    }
+                });
+            });
+        }
+
+        function editVehicle(vin) {
+            const vehicle = vehicleDatabase.find(v => v.vin === vin);
+            if (!vehicle) return;
+
+            // Switch to add vehicle tab
+            document.querySelector('[data-tab="addVehicle"]').click();
+            
+            // Fill the form
+            document.getElementById('vin').value = vehicle.vin;
+            document.getElementById('ownerName').value = vehicle.ownerName;
+            document.getElementById('ownerId').value = vehicle.ownerId;
+            document.getElementById('make').value = vehicle.make;
+            document.getElementById('model').value = vehicle.model;
+            document.getElementById('year').value = vehicle.year;
+            document.getElementById('plate').value = vehicle.plate;
+            document.getElementById('color').value = vehicle.color;
+            document.getElementById('insuranceExpiry').value = vehicle.insuranceExpiry;
+        }
+
+        function deleteVehicle(vin) {
+            const index = vehicleDatabase.findIndex(v => v.vin === vin);
+            if (index >= 0) {
+                vehicleDatabase.splice(index, 1);
+                renderVehicleTable();
+                alert('Registro eliminado');
+            }
+        }
+
+        // Initialize
+        document.querySelector('[data-tab="addVehicle"]').click();
+    </script>
+</body>
+</html>
